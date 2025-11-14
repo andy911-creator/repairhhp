@@ -1,0 +1,201 @@
+RepairPro — Complete Repair Shop Management
+System
+Comprehensive, non-technical report describing the full application, architecture, core modules,
+operational procedures, security, deployment, and implementation roadmap. Suitable for stakeholders,
+product managers, and technical leads.
+Contents
+1 1. Executive Summary
+2 2. Product Overview
+3 3. Core Modules and Workflows
+4 4. Field Service & Driver Tracking
+5 5. Technology Stack (your stack)
+6 6. System Architecture & Data Flow
+7 7. Integrations & APIs
+8 8. Security, Compliance & Privacy
+9 9. Deployment, DevOps & Maintenance
+10 10. Reporting, Analytics & KPIs
+11 11. User Roles & Permissions
+12 12. Implementation Roadmap
+13 13. Testing & QA Strategy
+14 14. Costs & Licensing
+15 15. Appendix: Data Models (summary)
+1. Executive Summary
+RepairPro is a full-featured repair shop management platform designed to centralize and simplify
+operations for repair businesses. It replaces fragmented spreadsheets and manual processes with an
+integrated platform covering ticketing, inventory, CRM, invoicing, scheduling, field service (driver tracking),
+and analytics. The system is built to scale from single shops to multi-location enterprises, supporting both
+counter-based repair workflows and mobile on-site services.
+2. Product Overview
+Primary goals:
+• Eliminate lost or delayed repair tickets and reduce manual data entry.
+• Provide accurate inventory control and automated reorder triggers.
+• Automate customer communication and improve customer experience.
+• Enable field service operations with real-time driver/technician tracking.
+• Deliver insights through reporting to improve profitability and staffing decisions.
+Target users: repair shop owners, technicians, service managers, front-desk staff, and customers (via
+portal).
+3. Core Modules and Workflows
+This section describes each major module and a summary of the typical workflow for shop staff and
+technicians.
+Repair Ticket Management
+Create and track repair jobs from intake through completion, attach photos, diagnostics, and internal
+notes. Tickets can include parts, labor, ETA, and status transitions.
+Customer & CRM
+Comprehensive customer profiles with repair history, contact info, communication logs, and
+merge/cleanup tools.
+Inventory & Purchasing
+SKU-level tracking, stock levels, low-stock alerts, purchase orders, supplier records, and barcode
+scanning support.
+Invoicing & Payments
+Generate invoices from tickets, apply taxes/discounts, accept multiple payment methods, and track
+outstanding balances.
+Scheduling & Calendar
+Technician schedules, appointment booking, online booking for customers, and calendar view with
+drag-and-drop rescheduling.
+Technician Mobile App
+iOS/Android app for technicians to view assignments, update status, capture photos/signatures, and clock
+time.
+Field Service & Driver Tracking
+Real-time GPS tracking, routing, customer ETA notifications, arrival detection, and mileage logging.
+Reporting & Analytics
+Pre-built and custom reports: revenue, technician performance, inventory turnover, SLA compliance, and
+route efficiency.
+Customer Portal
+Self-service portal for customers to check status, view invoices, and submit repair requests.
+Admin & Multi-Location
+Role-based permissions, branch-specific inventory, inter-location transfers, and consolidated reporting.
+Typical Shop Workflow
+1 Customer checks in device (quick-entry form or existing profile).
+2 Create repair ticket, estimate, and capture initial photos/diagnostics.
+3 Assign ticket to technician. Inventory reserved for required parts.
+4 Technician performs repair, updates ticket, logs labor and parts used.
+5 Once complete, invoice is generated and payment processed. Customer notified.
+6 Ticket archived, inventory updated, and reports updated for analytics.
+4. Field Service & Driver Tracking
+If offering pickup/delivery or on-site repairs, this module manages technicians in the field and integrates
+tightly with scheduling and customer notifications.
+• Real-time location on a live map with status indicators (Available, En Route, At Location).
+• Background GPS tracking on mobile app with configurable distance/time sampling.
+• Route optimization for multiple stops and priority appointments.
+• Automated ETA and 'Technician is X minutes away' customer notifications via SMS/email.
+• Arrival detection (geofence) and automatic status transitions.
+• Historical route playback and exportable mileage logs for reimbursement.
+• Offline capture with sync when connection restored.
+Business impact: improves punctuality, reduces fuel costs, provides audit trail for billing or disputes, and
+improves dispatch efficiency.
+5. Technology Stack (your stack)
+Full stack chosen to balance developer productivity, stability, geospatial support, and scalability.
+Backend
+• Python 3.x, Django 5
+• Django REST Framework for APIs
+• Django Channels for WebSockets / real-time communication
+• Celery for background tasks
+• Redis for caching and channel layer
+Database
+• PostgreSQL with PostGIS for geospatial queries
+• JSONB fields for flexible metadata
+• GiST/GIN indexes for performance
+Frontend
+• HTML5, CSS3, Bootstrap 5
+• Vanilla JavaScript / TypeScript for complex logic
+• Leaflet.js for maps (OpenStreetMap)
+Mobile
+• React Native for cross-platform mobile app
+• Background geolocation plugins, offline queueing
+DevOps & Hosting
+• Docker for containerization
+• Nginx + Gunicorn for web serving
+• CI/CD pipeline (GitHub Actions / GitLab CI)
+• Automated backups and monitoring (Prometheus/Grafana optional)
+Third-party Services
+• Twilio or similar for SMS
+• SendGrid/SMTP for email
+• Google Maps Directions API or OpenRouteService for routing (optional)
+• Payment gateways: Stripe / PayPal
+6. System Architecture & Data Flow
+High-level components and their interactions:
+• Clients: Web dashboard (staff) and Mobile app (technicians).
+• Load Balancer (optional) routes traffic to multiple Django application servers (Gunicorn).
+• Django app serves REST API endpoints and WebSocket connections for real-time data.
+• PostgreSQL + PostGIS stores business and geospatial data.
+• Redis handles caching, sessions, and channel layer for real-time messaging.
+• Celery workers process background tasks: reports, notifications, heavy aggregations.
+• Static/media files served from object storage (S3-compatible) or CDN.
+• Monitoring and logging collect metrics and application logs for troubleshooting.
+Example data flow: GPS point from mobile -> Mobile app posts to API -> Django validates and stores point
+-> Celery task aggregates daily summary -> Django Channels publishes update to dashboard
+WebSockets -> Dashboard updates map in real time.
+7. Integrations & APIs
+Common integrations to implement:
+• Mapping & Routing: Google Maps Directions API or OpenRouteService.
+• Messaging: Twilio for SMS; SendGrid or SMTP for emails.
+• Payments: Stripe, PayPal integrations for card/online payments.
+• Accounting: Exports or direct integration with QuickBooks/Xero.
+• Hardware: Barcode scanners (USB/Bluetooth), receipt printers.
+• Authentication: Optional SSO (OAuth2) for enterprise customers.
+8. Security, Compliance & Privacy
+• Transport encryption (HTTPS/TLS) for all external traffic.
+• Role-based access control and principle of least privilege.
+• Password hashing (bcrypt/Argon2) and optional 2FA for admin users.
+• Audit logging of sensitive actions (ticket edits, refunds).
+• Regular backups and secure key management.
+• GDPR support: data export and deletion tools, consent records.
+• Rate limiting and WAF (web application firewall) to reduce attacks.
+9. Deployment, DevOps & Maintenance
+• Containerization: Docker images for app and workers.
+• Orchestration: Docker Compose for small deployments, Kubernetes for larger scale.
+• CI/CD pipeline to run tests, build images, and deploy automatically.
+• Environment separation: dev, staging, production with database snapshots for staging.
+• Monitoring: uptime checks, metrics, and alerting (email/Slack/pager).
+• Backup policy: daily DB backups, weekly full snapshots, and retention policy.
+• Scaling: horizontal scaling of app servers and workers; read-replicas for DB if needed.
+10. Reporting, Analytics & KPIs
+Key metrics to track and report:
+• Daily/Weekly/Monthly Revenue
+• Average ticket turnaround time (intake → completion)
+• First-time fix rate (repairs completed without repeat visits)
+• Inventory turnover and stockout incidents
+• Technician productivity (tickets completed per day)
+• Route efficiency and fuel cost per job (for field service)
+• Customer satisfaction metrics (NPS or CSAT if available)
+11. User Roles & Permissions
+Admin: Full access to settings, billing, user management, and global reports.
+Manager: Access to reports, scheduling, inventory adjustments, and branch-level settings.
+Technician: Access to assigned tickets, ability to update ticket status, add notes and photos.
+Front-desk: Create tickets, process payments, and customer communications.
+Customer: Limited portal access to view own tickets and invoices.
+12. Implementation Roadmap
+Phase 1 — Core MVP (6–10 weeks): Ticketing, customer CRM, basic inventory, invoicing, and staff
+dashboard.
+Phase 2 — Mobile & Reporting (4–6 weeks): Technician mobile app (basic), reporting dashboards, and
+payment integration.
+Phase 3 — Field Service (3–5 weeks): Driver tracking, routing, ETA notifications, and mileage logs.
+Phase 4 — Advanced Features (4–8 weeks): Advanced inventory (POs), multi-location features,
+integrations (accounting, SSO).
+Phase 5 — Scaling & Hardening (ongoing): Performance optimization, HA DB configuration, and
+enterprise features.
+13. Testing & QA Strategy
+• Automated unit and integration tests for core business logic.
+• End-to-end tests for common workflows (ticket lifecycle, payments, sync).
+• Mobile app UI and background-location tests on real devices.
+• Load testing for expected concurrent users and GPS point ingestion rates.
+• Security testing: dependency scans, penetration testing for production.
+14. Costs & Licensing
+• Development: depends on scope; MVP range typically $15k–$40k depending on features and
+integrations.
+• Hosting: cloud instance costs (DB, app servers, storage) — modest for single shop, scales with usage.
+• Third-party services: SMS, maps API, payment gateway fees, and email service costs.
+• Maintenance: ongoing bug fixes, updates, backups, and support (monthly retainer or hourly).
+• Licensing: open-source stack minimizes licensing fees; proprietary APIs (maps, payments) carry
+usage costs.
+15. Appendix: Data Models (summary)
+users / staff: Authentication, roles, and staff profiles.
+customers: Customer profiles and contact info.
+tickets: Repair jobs, lifecycle statuses, and links to invoices.
+inventory_items: SKU, quantities, cost, and location.
+invoices / payments: Billing and payment records.
+gps_points: Raw GPS points linked to technician and optional appointment.
+routes: Aggregated routes with distance, polyline, and cost.
+appointments: Scheduled jobs linked to tickets and drivers.
+logs / audits: Change history for important operations.
+End of report.
