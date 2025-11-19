@@ -1,0 +1,16 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Delete Staff Member{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <h1>Delete Staff Member</h1>
+    <p>Are you sure you want to delete {{ member.get_full_name }}?</p>
+    <form method="post">
+        {% csrf_token %}
+        <button type="submit" class="btn btn-danger">Confirm Delete</button>
+        <a href="{% url 'staff:list' %}" class="btn btn-secondary">Cancel</a>
+    </form>
+</div>
+{% endblock %}

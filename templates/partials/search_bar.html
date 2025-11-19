@@ -1,0 +1,108 @@
+<!-- Search Bar Component - Can be included in any template -->
+<div class="search-bar-container">
+    <form action="{% url 'search:global_search' %}" method="get" class="position-relative">
+        <div class="input-group input-group-lg">
+            <span class="input-group-text bg-white">
+                <i class="bi bi-search"></i>
+            </span>
+            <input type="text" 
+                   name="q" 
+                   id="globalSearch"
+                   class="form-control border-start-0" 
+                   placeholder="Search clients, tickets, staff..." 
+                   value="{{ request.GET.q|default:'' }}"
+                   autocomplete="off">
+            <button class="btn btn-primary" type="submit">
+                Search
+            </button>
+        </div>
+        
+        <!-- Quick Search Results Dropdown -->
+        <div id="quickSearchResults" class="position-absolute w-100 bg-white border rounded shadow-lg mt-1" style="display: none; z-index: 1000; max-height: 400px; overflow-y: auto;">
+            <!-- Results will be populated via JavaScript -->
+        </div>
+    </form>
+</div>
+
+<style>
+    .search-bar-container { max-width: 600px; margin: 0 auto; }
+    .search-result-item { padding: 12px 16px; border-bottom: 1px solid #e9ecef; cursor: pointer; transition: background-color .2s; }
+    .search-result-item:hover { background-color: #f8f9fa; }
+    .search-result-item:last-child { border-bottom: none; }
+    .search-result-icon { width: 40px; height: 40px; display: flex; align-items: center; justify-content: center; border-radius: 8px; font-size: 20px; }
+    .search-result-icon.client { background-color: #e3f2fd; color: #1976d2; }
+    .search-result-icon.ticket { background-color: #fff3e0; color: #f57c00; }
+    .search-result-icon.staff { background-color: #e8f5e9; color: #388e3c; }
+    mark { background-color: #ffeb3b; padding: 2px 4px; border-radius: 2px; }
+</style>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const searchInput = document.getElementById('globalSearch');
+    const resultsContainer = document.getElementById('quickSearchResults');
+    let searchTimeout;
+
+    if (searchInput) {
+        searchInput.addEventListener('input', function(e) {
+            const query = e.target.value.trim();
+            clearTimeout(searchTimeout);
+            if (query.length >= 2) {
+                searchTimeout = setTimeout(() => fetchQuickResults(query), 300);
+            } else {
+                resultsContainer.style.display = 'none';
+            }
+        });
+
+        document.addEventListener('click', function(e) {
+            if (!searchInput.contains(e.target) && !resultsContainer.contains(e.target)) {
+                resultsContainer.style.display = 'none';
+            }
+        });
+    }
+
+    function fetchQuickResults(query) {
+        fetch(`{% url 'search:quick_search' %}?q=${encodeURIComponent(query)}`)
+            .then(response => response.json())
+            .then(data => displayQuickResults(data.results))
+            .catch(error => console.error('Search error:', error));
+    }
+
+    function displayQuickResults(results) {
+        if (!results || results.length === 0) {
+            resultsContainer.innerHTML = `<div class="p-3 text-center text-muted"><i class="bi bi-inbox"></i> No results found</div>`;
+            resultsContainer.style.display = 'block';
+            return;
+        }
+
+        let html = '';
+        results.forEach(result => {
+            const iconClass = `search-result-icon ${result.type}`;
+            const statusBadge = result.status ? `<span class="badge bg-${getStatusColor(result.status)} ms-2">${result.status}</span>` : '';
+            html += `
+                <a href="${result.url}" class="text-decoration-none text-dark">
+                    <div class="search-result-item d-flex align-items-center">
+                        <div class="${iconClass}">
+                            <i class="bi bi-${result.icon}"></i>
+                        </div>
+                        <div class="ms-3 flex-grow-1">
+                            <div class="fw-semibold">${result.title} ${statusBadge}</div>
+                            <small class="text-muted">${result.subtitle}</small>
+                        </div>
+                        <div class="text-muted"><i class="bi bi-arrow-right"></i></div>
+                    </div>
+                </a>
+            `;
+        });
+
+        html += `<div class="p-2 text-center border-top"><a href="{% url 'search:global_search' %}?q=${encodeURIComponent(document.getElementById('globalSearch').value || '')}" class="btn btn-sm btn-link text-decoration-none">View all results <i class="bi bi-arrow-right"></i></a></div>`;
+
+        resultsContainer.innerHTML = html;
+        resultsContainer.style.display = 'block';
+    }
+
+    function getStatusColor(status) {
+        const colors = { 'open':'primary','pending':'warning','in_progress':'info','resolved':'success','closed':'secondary','cancelled':'danger' };
+        return colors[status] || 'secondary';
+    }
+});
+</script>

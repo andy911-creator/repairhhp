@@ -1,0 +1,257 @@
+{% extends 'base.html' %}
+{% load search_tags %}
+
+{% block title %}Search Results{% if query %} for "{{ query }}"{% endif %}{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <!-- Search Bar -->
+    <div class="mb-4">
+        {% search_bar %}
+    </div>
+    
+    {% if query %}
+    <!-- Search Info -->
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h4 class="mb-1">Search Results for "<strong>{{ query }}</strong>"</h4>
+            <p class="text-muted mb-0">Found {{ total_results }} result{{ total_results|pluralize }}</p>
+        </div>
+        
+        <!-- Filter Tabs -->
+        <div class="btn-group" role="group">
+            <a href="?q={{ query }}&type=all" class="btn btn-sm {% if search_type == 'all' %}btn-primary{% else %}btn-outline-primary{% endif %}">
+                All ({{ total_results }})
+            </a>
+            <a href="?q={{ query }}&type=clients" class="btn btn-sm {% if search_type == 'clients' %}btn-primary{% else %}btn-outline-primary{% endif %}">
+                Clients ({{ clients|length }})
+            </a>
+            <a href="?q={{ query }}&type=tickets" class="btn btn-sm {% if search_type == 'tickets' %}btn-primary{% else %}btn-outline-primary{% endif %}">
+                Tickets ({{ tickets|length }})
+            </a>
+            <a href="?q={{ query }}&type=staff" class="btn btn-sm {% if search_type == 'staff' %}btn-primary{% else %}btn-outline-primary{% endif %}">
+                Staff ({{ staff|length }})
+            </a>
+        </div>
+    </div>
+    
+    <!-- Clients Results -->
+    {% if clients and search_type in 'all,clients' %}
+    <div class="mb-5">
+        <h5 class="mb-3">
+            <i class="bi bi-people-fill text-primary"></i> Clients 
+            <span class="badge bg-primary">{{ clients|length }}</span>
+        </h5>
+        <div class="row">
+            {% for client in clients %}
+            <div class="col-md-6 col-lg-4 mb-3">
+                <div class="card h-100 hover-shadow">
+                    <div class="card-body">
+                        <div class="d-flex align-items-start">
+                            <div class="flex-shrink-0">
+                                {% if client.photo %}
+                                <img src="{{ client.photo.url }}" class="rounded-circle" width="50" height="50" alt="{{ client.get_full_name }}">
+                                {% else %}
+                                <div class="bg-primary text-white rounded-circle d-flex align-items-center justify-content-center" style="width: 50px; height: 50px;">
+                                    <i class="bi bi-person-fill"></i>
+                                </div>
+                                {% endif %}
+                            </div>
+                            <div class="flex-grow-1 ms-3">
+                                <h6 class="mb-1">
+                                    <a href="{% url 'clients:detail' client.pk %}" class="text-decoration-none">
+                                        {{ client.get_full_name|safe }}
+                                    </a>
+                                </h6>
+                                {% if client.email %}
+                                <p class="small mb-1 text-muted">
+                                    <i class="bi bi-envelope"></i> {{ client.email|safe }}
+                                </p>
+                                {% endif %}
+                                {% if client.phone %}
+                                <p class="small mb-0 text-muted">
+                                    <i class="bi bi-telephone"></i> {{ client.phone|safe }}
+                                </p>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+                    <div class="card-footer bg-white">
+                        <a href="{% url 'clients:detail' client.pk %}" class="btn btn-sm btn-outline-primary w-100">
+                            View Profile <i class="bi bi-arrow-right"></i>
+                        </a>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+    {% endif %}
+    
+    <!-- Tickets Results -->
+    {% if tickets and search_type in 'all,tickets' %}
+    <div class="mb-5">
+        <h5 class="mb-3">
+            <i class="bi bi-ticket-fill text-warning"></i> Tickets 
+            <span class="badge bg-warning">{{ tickets|length }}</span>
+        </h5>
+        <div class="list-group">
+            {% for ticket in tickets %}
+            <a href="{% url 'tickets:detail' ticket.pk %}" class="list-group-item list-group-item-action">
+                <div class="d-flex w-100 justify-content-between align-items-start">
+                    <div class="flex-grow-1">
+                        <h6 class="mb-1">
+                            <span class="badge bg-secondary">#{{ ticket.ticket_number }}</span>
+                            {{ ticket.title|safe }}
+                        </h6>
+                        <p class="mb-1 small">
+                            <strong>Client:</strong> {{ ticket.client.get_full_name|safe }}
+                            {% if ticket.client.phone %}
+                            | <i class="bi bi-telephone"></i> {{ ticket.client.phone|safe }}
+                            {% endif %}
+                        </p>
+                        {% if ticket.description %}
+                        <p class="mb-1 small text-muted">{{ ticket.description|truncatewords:20|safe }}</p>
+                        {% endif %}
+                        <div class="small text-muted">
+                            {% if ticket.device_model %}
+                            <span class="me-3">
+                                <i class="bi bi-phone"></i> {{ ticket.device_model|safe }}
+                            </span>
+                            {% endif %}
+                            {% if ticket.assigned_to %}
+                            <span class="me-3">
+                                <i class="bi bi-person-badge"></i> {{ ticket.assigned_to.get_full_name|safe }}
+                            </span>
+                            {% endif %}
+                            <span>
+                                <i class="bi bi-calendar"></i> {{ ticket.created_at|date:"M d, Y" }}
+                            </span>
+                        </div>
+                    </div>
+                    <div class="text-end ms-3">
+                        <span class="badge bg-{{ ticket.get_status_color }}">
+                            {{ ticket.get_status_display }}
+                        </span>
+                        {% if ticket.priority %}
+                        <br>
+                        <span class="badge bg-{{ ticket.get_priority_color }} mt-1">
+                            {{ ticket.get_priority_display }}
+                        </span>
+                        {% endif %}
+                    </div>
+                </div>
+            </a>
+            {% endfor %}
+        </div>
+    </div>
+    {% endif %}
+    
+    <!-- Staff Results -->
+    {% if staff and search_type in 'all,staff' %}
+    <div class="mb-5">
+        <h5 class="mb-3">
+            <i class="bi bi-person-badge-fill text-success"></i> Staff 
+            <span class="badge bg-success">{{ staff|length }}</span>
+        </h5>
+        <div class="row">
+            {% for member in staff %}
+            <div class="col-md-6 col-lg-4 mb-3">
+                <div class="card h-100 hover-shadow">
+                    <div class="card-body">
+                        <div class="d-flex align-items-start">
+                            <div class="flex-shrink-0">
+                                {% if member.photo %}
+                                <img src="{{ member.photo.url }}" class="rounded-circle" width="50" height="50" alt="{{ member.get_full_name }}">
+                                {% else %}
+                                <div class="bg-success text-white rounded-circle d-flex align-items-center justify-content-center" style="width: 50px; height: 50px;">
+                                    <i class="bi bi-person-badge"></i>
+                                </div>
+                                {% endif %}
+                            </div>
+                            <div class="flex-grow-1 ms-3">
+                                <h6 class="mb-1">
+                                    <a href="{% url 'staff:detail' member.pk %}" class="text-decoration-none">
+                                        {{ member.get_full_name|safe }}
+                                    </a>
+                                </h6>
+                                <p class="small mb-1 text-muted">{{ member.title|default:"Staff Member"|safe }}</p>
+                                <p class="small mb-0">
+                                    <span class="badge bg-info">{{ member.get_department_display }}</span>
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="card-footer bg-white">
+                        <a href="{% url 'staff:detail' member.pk %}" class="btn btn-sm btn-outline-success w-100">
+                            View Profile <i class="bi bi-arrow-right"></i>
+                        </a>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+    {% endif %}
+    
+    <!-- No Results -->
+    {% if total_results == 0 %}
+    <div class="text-center py-5">
+        <i class="bi bi-search" style="font-size: 4rem; color: #ccc;"></i>
+        <h4 class="mt-3">No results found</h4>
+        <p class="text-muted">Try different keywords or check your spelling</p>
+    </div>
+    {% endif %}
+    
+    {% else %}
+    <!-- Initial State - No Search Query -->
+    <div class="text-center py-5">
+        <i class="bi bi-search" style="font-size: 4rem; color: #ccc;"></i>
+        <h4 class="mt-3">Start Searching</h4>
+        <p class="text-muted">Search for clients, tickets, or staff members</p>
+        <div class="mt-4">
+            <h6 class="text-muted">You can search by:</h6>
+            <div class="row mt-3">
+                <div class="col-md-4">
+                    <div class="card">
+                        <div class="card-body">
+                            <i class="bi bi-people-fill text-primary" style="font-size: 2rem;"></i>
+                            <h6 class="mt-2">Clients</h6>
+                            <small class="text-muted">Name, Email, Phone, Address</small>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="card">
+                        <div class="card-body">
+                            <i class="bi bi-ticket-fill text-warning" style="font-size: 2rem;"></i>
+                            <h6 class="mt-2">Tickets</h6>
+                            <small class="text-muted">Ticket #, Title, Description, Device</small>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="card">
+                        <div class="card-body">
+                            <i class="bi bi-person-badge-fill text-success" style="font-size: 2rem;"></i>
+                            <h6 class="mt-2">Staff</h6>
+                            <small class="text-muted">Name, Email, Title, Department</small>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    {% endif %}
+</div>
+
+<style>
+    .hover-shadow {
+        transition: box-shadow 0.3s ease;
+    }
+    
+    .hover-shadow:hover {
+        box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+    }
+</style>
+{% endblock %}

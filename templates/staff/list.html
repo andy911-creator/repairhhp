@@ -1,0 +1,25 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block content %}
+<div class="container mt-4">
+  <h1>Staff Members</h1>
+  <div class="row">
+    {% for member in staff_list %}
+    <div class="col-md-4 mb-3">
+      <div class="card">
+        {% if member.photo %}
+        <img src="{{ member.photo.url }}" class="card-img-top" alt="{{ member.get_full_name }}">
+        {% endif %}
+        <div class="card-body">
+          <h5 class="card-title"><a href="{% url 'staff:detail' member.pk %}">{{ member.get_full_name }}</a></h5>
+          <p class="card-text">{{ member.get_department_display_short }}{% if member.title %} — {{ member.title }}{% endif %}</p>
+        </div>
+      </div>
+    </div>
+    {% empty %}
+    <p>No staff members found.</p>
+    {% endfor %}
+  </div>
+</div>
+{% endblock %}

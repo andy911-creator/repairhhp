@@ -1,0 +1,32 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Staff Directory{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <h1>Staff Directory</h1>
+    <div class="row">
+        {% for department, members in staff_by_department.items %}
+        <h2>{{ department }}</h2>
+        {% for staff in members %}
+        <div class="col-md-4 mb-4">
+            <div class="card">
+                {% if staff.photo %}
+                <img src="{{ staff.photo.url }}" class="card-img-top" alt="{{ staff.get_full_name }}">
+                {% else %}
+                <div class="card-img-top bg-secondary d-flex align-items-center justify-content-center" style="height: 250px;">
+                    <i class="bi bi-person-circle" style="font-size: 100px; color: #fff;"></i>
+                </div>
+                {% endif %}
+                <div class="card-body">
+                    <h5 class="card-title">{{ staff.get_full_name }}</h5>
+                    <a href="{% url 'staff:detail' staff.pk %}" class="btn btn-primary">View Profile</a>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+        {% endfor %}
+    </div>
+</div>
+{% endblock %}

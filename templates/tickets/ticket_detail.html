@@ -1,0 +1,137 @@
+{% extends 'base.html' %}
+
+{% block title %}Ticket #{{ ticket.id }}{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="row mb-4">
+        <div class="col-md-8">
+            <h2>Ticket #{{ ticket.id }}</h2>
+            <p class="text-muted">Created: {{ ticket.created_at|date:"M d, Y H:i" }}</p>
+        </div>
+        <div class="col-md-4 text-end">
+            <!-- Download PDF Button -->
+            <a href="{% url 'ticket_download' ticket.id %}" class="btn btn-primary">
+                <i class="bi bi-download"></i> Download PDF
+            </a>
+            <!-- Upload Related Document Button -->
+            <a href="{% url 'document_upload' %}?ticket={{ ticket.id }}" class="btn btn-success">
+                <i class="bi bi-cloud-upload"></i> Upload Document
+            </a>
+        </div>
+    </div>
+
+    <!-- Ticket Information Card -->
+    <div class="card mb-4">
+        <div class="card-header bg-primary text-white">
+            <h5 class="mb-0">📋 Ticket Information</h5>
+        </div>
+        <div class="card-body">
+            <div class="row">
+                <div class="col-md-6">
+                    <p><strong>Customer:</strong> {{ ticket.customer }}</p>
+                    <p><strong>Status:</strong> 
+                        <span class="badge bg-info">{{ ticket.status|upper }}</span>
+                    </p>
+                    <p><strong>Priority:</strong>
+                        <span class="badge bg-warning">{{ ticket.priority|upper }}</span>
+                    </p>
+                </div>
+                <div class="col-md-6">
+                    <p><strong>Technician:</strong> {{ ticket.technician|default:"Unassigned" }}</p>
+                    <p><strong>Deadline:</strong> 
+                        {% if ticket.deadline %}
+                            {{ ticket.deadline|date:"M d, Y" }}
+                        {% else %}
+                            Not set
+                        {% endif %}
+                    </p>
+                    <p><strong>Created By:</strong> {{ ticket.created_by|default:"N/A" }}</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Product Information Card -->
+    {% if ticket.product or ticket.serial %}
+    <div class="card mb-4">
+        <div class="card-header bg-info text-white">
+            <h5 class="mb-0">🔧 Product Information</h5>
+        </div>
+        <div class="card-body">
+            <p><strong>Product:</strong> {{ ticket.product|default:"N/A" }}</p>
+            <p><strong>Serial Number:</strong> {{ ticket.serial|default:"N/A" }}</p>
+        </div>
+    </div>
+    {% endif %}
+
+    <!-- Description Card -->
+    <div class="card mb-4">
+        <div class="card-header bg-secondary text-white">
+            <h5 class="mb-0">📝 Description</h5>
+        </div>
+        <div class="card-body">
+            {{ ticket.description|linebreaks|default:"No description provided" }}
+        </div>
+    </div>
+
+    <!-- Related Documents -->
+    {% if related_documents %}
+    <div class="card mb-4">
+        <div class="card-header bg-success text-white">
+            <h5 class="mb-0">📎 Related Documents</h5>
+        </div>
+        <div class="card-body">
+            <div class="table-responsive">
+                <table class="table table-sm">
+                    <thead>
+                        <tr>
+                            <th>Title</th>
+                            <th>Type</th>
+                            <th>Format</th>
+                            <th>Size</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for doc in related_documents %}
+                        <tr>
+                            <td>{{ doc.title }}</td>
+                            <td><span class="badge bg-info">{{ doc.get_document_type_display }}</span></td>
+                            <td>{{ doc.file_format|upper }}</td>
+                            <td>{{ doc.get_file_size_mb }} MB</td>
+                            <td>
+                                <a href="{% url 'document_download' doc.id %}" class="btn btn-sm btn-primary">
+                                    <i class="bi bi-download"></i>
+                                </a>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+    {% endif %}
+
+    <!-- Action Buttons -->
+    <div class="mb-4">
+        <a href="/admin/tickets/ticket/{{ ticket.id }}/change/" class="btn btn-warning">
+            <i class="bi bi-pencil"></i> Edit Ticket
+        </a>
+        <a href="/admin/tickets/ticket/" class="btn btn-secondary">
+            <i class="bi bi-arrow-left"></i> Back to Tickets
+        </a>
+    </div>
+</div>
+
+<style>
+    .card {
+        border: none;
+        box-shadow: 0 0.125rem 0.25rem rgba(0,0,0,.075);
+    }
+    .card-header {
+        border-bottom: 1px solid rgba(0,0,0,.125);
+    }
+</style>
+{% endblock %}

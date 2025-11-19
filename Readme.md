@@ -13,7 +13,7 @@ RepairPro is a comprehensive repair shop management platform built with Django. 
 - Python 3.x
 - Django 5.2.8
 - Django REST Framework 3.16.1
-- PostgreSQL (via Replit database)
+- PostgreSQL
 - Pillow for image handling
 
 ### Frontend
@@ -36,6 +36,33 @@ repairpro/
 ├── media/            # User-uploaded content (ticket photos)
 └── repairpro/        # Django project settings
 ```
+
+## Pushing this project to GitHub
+
+If you want me to prepare the repository locally and push to your GitHub repo, follow these steps on your machine.
+
+1) Install Git for Windows (if not already installed):
+
+PowerShell (recommended):
+```powershell
+winget install --id Git.Git -e --source winget
+# or with Chocolatey:
+# choco install git.install -y
+```
+
+2) Run the provided helper script to initialize, commit, and push. You can supply your remote URL (HTTPS or SSH) and optional user info:
+
+```powershell
+# Example (replace URL):
+.\scripts\push_to_github.ps1 -RemoteUrl 'https://github.com/andy911-creator/repairhhp.git' -Branch 'main' -CommitMessage 'Initial commit from workspace' -UserName 'Your Name' -UserEmail 'you@example.com'
+```
+
+Notes:
+- For HTTPS pushes, use a GitHub Personal Access Token (PAT) when prompted for a password.
+- For SSH pushes, make sure your SSH key is added to your GitHub account and the agent is running.
+
+If you want, I can also generate the exact git commands you should run interactively (instead of using the helper script). Tell me which authentication method you prefer (HTTPS + PAT or SSH) and I will produce step-by-step commands.
+
 
 ## Core Features (MVP)
 

@@ -1,0 +1,26 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block content %}
+<div class="container mt-4">
+  <a href="{% url 'staff:list' %}">&larr; Back to staff</a>
+  <div class="row mt-3">
+    <div class="col-md-4">
+      {% if member.photo %}
+      <img src="{{ member.photo.url }}" class="img-fluid rounded" alt="{{ member.get_full_name }}">
+      {% else %}
+      <div class="border p-5 text-center">No photo</div>
+      {% endif %}
+    </div>
+    <div class="col-md-8">
+      <h2>{{ member.get_full_name }}</h2>
+      <p><strong>Department:</strong> {{ member.get_department_display }}</p>
+      <p><strong>Title:</strong> {{ member.title }}</p>
+      <p><strong>Email:</strong> {{ member.email }}</p>
+      <p><strong>Phone:</strong> {{ member.phone }}</p>
+      <h4>Bio</h4>
+      <p>{{ member.bio|linebreaks }}</p>
+    </div>
+  </div>
+</div>
+{% endblock %}

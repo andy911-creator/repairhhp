@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>{% block title %}RepairPro{% endblock %}</title>
+    <title>{% block title %}RepairPro - HHP{% endblock %}</title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.0/font/bootstrap-icons.css">
     <style>
@@ -24,12 +24,19 @@
     </style>
 </head>
 <body>
+    {% load search_tags %}
+
+    <!-- In your navbar or wherever you want the search -->
+    <div class="container my-3">
+        {% search_bar %}
+    </div>
+
     {% if user.is_authenticated %}
     <div class="container-fluid">
         <div class="row">
             <nav class="col-md-2 d-md-block sidebar">
                 <div class="position-sticky pt-3">
-                    <h4 class="text-white px-3 mb-4">RepairPro</h4>
+                    <h4 class="text-white px-3 mb-4">RepairPro - HHP</h4>
                     <ul class="nav flex-column">
                         <li class="nav-item">
                             <a class="nav-link {% if request.resolver_match.url_name == 'dashboard' %}active{% endif %}" href="{% url 'dashboard' %}">
@@ -46,6 +53,14 @@
                                 <i class="bi bi-people"></i> Customers
                             </a>
                         </li>
+
+                        <!-- Staff link: added -->
+                        <li class="nav-item">
+                            <a class="nav-link {% if request.resolver_match.namespace == 'staff' %}active{% endif %}" href="{% url 'staff:list' %}">
+                                <i class="bi bi-people-fill"></i> Staff
+                            </a>
+                        </li>
+
                         <li class="nav-item">
                             <a class="nav-link" href="/admin/inventory/inventoryitem/">
                                 <i class="bi bi-box"></i> Inventory
@@ -56,6 +71,29 @@
                                 <i class="bi bi-file-text"></i> Invoices
                             </a>
                         </li>
+                        <li class="nav-item">
+                            <a class="nav-link" href="{% url 'document_list' %}">
+                                <i class="bi bi-file-earmark"></i> Documents
+                            </a>
+                        </li>
+                        {% if user.groups.all|length %}
+                        <li class="nav-item">
+                            <a class="nav-link" href="{% url 'document_upload' %}">
+                                <i class="bi bi-cloud-upload"></i> Upload
+                            </a>
+                        </li>
+                        {% endif %}
+                        {% if user.groups.filter name='Manager'|length %}
+                        <li class="nav-item dropdown">
+                            <a class="nav-link dropdown-toggle" href="#" id="exportsDropdown" role="button" data-bs-toggle="dropdown">
+                                <i class="bi bi-download"></i> Export
+                            </a>
+                            <ul class="dropdown-menu" aria-labelledby="exportsDropdown">
+                                <li><a class="dropdown-item" href="{% url 'export_tickets_excel' %}">Export to Excel</a></li>
+                                <li><a class="dropdown-item" href="{% url 'export_tickets_pdf' %}">Export to PDF</a></li>
+                            </ul>
+                        </li>
+                        {% endif %}
                         <li class="nav-item mt-4">
                             <a class="nav-link" href="/admin/">
                                 <i class="bi bi-gear"></i> Admin Panel
@@ -68,8 +106,20 @@
                         </li>
                     </ul>
                     <div class="px-3 mt-4 text-white-50 small">
-                        <p>Logged in as: <br><strong>{{ user.get_full_name }}</strong></p>
-                        <p>Role: {{ user.get_role_display }}</p>
+                        <p>Logged in as: <br><strong>
+                            {% if user.first_name and user.last_name %}
+                                {{ user.first_name }} {{ user.last_name }}
+                            {% else %}
+                                {{ user.username }}
+                            {% endif %}
+                        </strong></p>
+                        <p>Role: 
+                            {% if user.role %}
+                                {{ user.get_role_display }}
+                            {% else %}
+                                User
+                            {% endif %}
+                        </p>
                     </div>
                 </div>
             </nav>
